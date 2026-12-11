@@ -22,6 +22,22 @@ header_html = tpl[BODY_START:HERO]
 footer_html = tpl[MAIN_END:]
 head_common = re.search(r'(<link rel="icon".*?<link rel="stylesheet" href="/style.css">)', tpl, re.S).group(1)
 
+ANGEL_RULES = [
+    (r'Tanja Blandini of Your Real Estate Angel ', 'Tanja Blandini '),
+    (r'Tanja Blandini, founder of Your Real Estate Angel,', 'Tanja Blandini'),
+    (r'Tanja Blandini and Your Real Estate Angel focus', 'Tanja Blandini focuses'),
+    (r'Tanja Blandini and Your Real Estate Angel specialize', 'Tanja Blandini specializes'),
+    (r'Founded by Tanja Blandini, Your Real Estate Angel was', "Tanja Blandini's practice was"),
+    (r'Your Real Estate Angel, founded by Tanja Blandini,', 'Tanja Blandini'),
+    (r'Your Real Estate Angel is', "Tanja Blandini's practice is"),
+    (r'([Cc]hoose|[Dd]oes|[Cc]an) Your Real Estate Angel', r'\1 Tanja Blandini'),
+    (r'Your Real Estate Angel', 'Your Real Estate Agent'),
+    (r'(?<!Blue )(?<!Los )Real Estate Angel', 'Real Estate Agent'),
+]
+def deangel(s):
+    for a, b in ANGEL_RULES: s = re.sub(a, b, s or '')
+    return s
+
 def esc(s): return html.escape(s or '', quote=True)
 
 def img_url(u):
@@ -38,7 +54,7 @@ def fix_href(h):
             return '/blog-1/'
         if p.startswith('/news/'):
             from urllib.parse import unquote
-            return '/news/' + clean_slug(unquote(p[6:].split('?')[0])) + '/'
+            return '/news/' + clean_slug(unquote(p[6:].split('?')[0])).replace('your-real-estate-angel', 'tanja-blandini') + '/'
         if p.rstrip('/') == '/contact-your-real-estate-angel-houston':
             return '/contact/'
         loc_ = p.split('?')[0].split('#')[0].strip('/')
@@ -154,7 +170,7 @@ def breadcrumb_ld(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + u} for i, (n, u) in enumerate(items)]}
 
-author = {"@type": "Person", "name": "Tanja Blandini", "url": BASE + "/about-your-real-estate-angel-in-houston-texas/"}
+author = {"@type": "Person", "name": "Tanja Blandini", "url": BASE + "/about-tanja-blandini/"}
 import subprocess
 existing = set(subprocess.run(['git', '-C', site, 'ls-tree', '--name-only', 'f83d228', 'post/'], capture_output=True, text=True).stdout.split())
 existing = {e.split('/', 1)[1] for e in existing}
@@ -165,7 +181,8 @@ for p in data['posts']:
     if slug in existing:
         skipped.append(slug); continue
     cover = img_url(p['image']) if p.get('image') else ''
-    body = clean_body(p['body'], cover)
+    p['title'] = deangel(p['title']); p['description'] = deangel(p.get('description', ''))
+    body = deangel(clean_body(p['body'], cover)).replace('https://www.tanjablandiniyourrealestateangel.com', 'https://www.tanjablandini.com')
     date = p.get('datePublished') or p.get('lastmod')
     desc = (p.get('description') or '').strip()
     if not desc or not desc[0].isupper():
@@ -191,13 +208,15 @@ redirects = []
 for n in data['news']:
     slug = clean_slug(n['slug'])
     redirects.append(('/news/' + n['url'].split('/news/')[1], f'{BASE}/news/{slug}/'))
-    texts = [strip_tags(h) for h in n['htmls']]
+    slug = slug.replace('your-real-estate-angel', 'tanja-blandini')
+    redirects[-1] = (redirects[-1][0], f'{BASE}/news/{slug}/')
+    texts = [deangel(strip_tags(h)) for h in n['htmls']]
     texts = [t for t in texts if t]
     title = texts[0] if texts else n['seoTitle'].split(' | ')[0]
     date_txt = next((t for t in texts if re.fullmatch(r'[A-Z][a-z]{2} \d{1,2}, \d{4}', t)), None)
     date = datetime.datetime.strptime(date_txt, '%b %d, %Y').date().isoformat() if date_txt else n['lastmod'][:10]
     summary = next((t for t in texts[1:] if t != date_txt and len(t) > 40), '')
-    body = ''.join(ricos(r['nodes']) for r in n['rich'])
+    body = deangel(''.join(ricos(r['nodes']) for r in n['rich']))
     desc = (n.get('description') or summary or strip_tags(body))[:300]
     if len(desc) > 160: desc = desc[:157].rsplit(' ', 1)[0] + '…'
     inner = (f'<p class="post-meta">By Tanja Blandini · <time datetime="{date}">{fmt_date(date)}</time></p>'
