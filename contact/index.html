@@ -15,7 +15,7 @@
 <link rel="icon" href="/images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Oswald:wght@200;300;400;600&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=20261215">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.tanjablandini.com/"}, {"@type": "ListItem", "position": 2, "name": "About Tanja", "item": "https://www.tanjablandini.com/about-tanja-blandini/"}, {"@type": "ListItem", "position": 3, "name": "Contact", "item": "https://www.tanjablandini.com/contact/"}]}</script>
 </head>
 <body><header class="site-header"><div class="wrap">
@@ -33,20 +33,36 @@
 <h1>Book your free consultation</h1></div></section>
 <main class="article"><div class="narrow"><div class="breadcrumb"><a href="/">Home</a> / <a href="/about-tanja-blandini/">About Tanja</a></div>
 <p class="answer">Send Tanja a message below, call or text (832) 659-4535, email tanja.blandini@kw.com, or request an appointment through HAR. Tanja answers in Italian, Spanish or English.</p>
+<div class="contact-card" id="message">
+<p class="eyebrow">Free consultation</p>
 <h2>Send Tanja a message</h2>
+<p class="contact-intro">Tell her a little about your plans. Tanja replies personally, in English, Italian or Spanish.</p>
 <form class="contact-form" action="https://formspree.io/f/xwlbbzqw" method="POST">
 <input type="hidden" name="_subject" value="New inquiry from tanjablandini.com">
-<p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
-<div class="row"><label for="cf-name">Name</label><input id="cf-name" type="text" name="name" autocomplete="name" required></div>
-<div class="row"><label for="cf-email">Email</label><input id="cf-email" type="email" name="email" autocomplete="email" required></div>
-<div class="row"><label for="cf-phone">Phone (optional)</label><input id="cf-phone" type="tel" name="phone" autocomplete="tel"></div>
-<div class="row"><label for="cf-goal">I am looking to</label><select id="cf-goal" name="goal"><option>Buy a home</option><option>Sell a home</option><option>Buy and sell</option><option>Lease or rent</option><option>Something else</option></select></div>
-<div class="row"><label for="cf-timeline">Timeline</label><select id="cf-timeline" name="timeline"><option>Just exploring</option><option>0 to 3 months</option><option>3 to 6 months</option><option>6 months or more</option></select></div>
-<div class="row"><label for="cf-lang">Preferred language</label><select id="cf-lang" name="language"><option>English</option><option>Italiano</option><option>Espa&ntilde;ol</option></select></div>
-<div class="row"><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" rows="5" required></textarea></div>
-<p class="note">By sending this form, you agree that Tanja may contact you by phone, text or email about your request.</p>
+<div class="hp" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+<div class="grid">
+<div class="field"><label for="cf-name">Full name</label><input id="cf-name" type="text" name="name" autocomplete="name" placeholder="Your name" required></div>
+<div class="field"><label for="cf-email">Email</label><input id="cf-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required></div>
+<div class="field"><label for="cf-phone">Phone <span>optional</span></label><input id="cf-phone" type="tel" name="phone" autocomplete="tel" placeholder="(000) 000-0000"></div>
+<div class="field"><label for="cf-lang">Preferred language</label><select id="cf-lang" name="language"><option>English</option><option>Italiano</option><option>Espa&ntilde;ol</option></select></div>
+<div class="field"><label for="cf-goal">I am looking to</label><select id="cf-goal" name="goal"><option>Buy a home</option><option>Sell a home</option><option>Buy and sell</option><option>Lease or rent</option><option>Something else</option></select></div>
+<div class="field"><label for="cf-timeline">Timeline</label><select id="cf-timeline" name="timeline"><option>Just exploring</option><option>Within 3 months</option><option>3 to 6 months</option><option>6 months or more</option></select></div>
+<div class="field full"><label for="cf-msg">How can Tanja help?</label><textarea id="cf-msg" name="message" rows="5" placeholder="Neighborhoods you like, the home you have in mind, or questions about selling" required></textarea></div>
+</div>
+<div class="form-foot">
+<p class="consent">By sending this form, you agree that Tanja may contact you by phone, text or email about your request.</p>
 <button class="btn" type="submit">Send message</button>
+</div>
+<p class="form-status" role="status" aria-live="polite"></p>
 </form>
+</div>
+<script>
+(function(){var f=document.querySelector('.contact-form');if(!f||!window.fetch)return;var st=f.querySelector('.form-status'),b=f.querySelector('button');
+f.addEventListener('submit',function(e){e.preventDefault();b.disabled=true;b.textContent='Sending…';st.textContent='';
+fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(function(r){if(!r.ok)throw 0;
+f.closest('.contact-card').innerHTML='<p class="eyebrow">Message sent</p><h2>Thank you. Tanja will be in touch soon.</h2><p class="contact-intro">For anything urgent, call or text <a href="tel:+18326594535">(832) 659-4535</a>.</p>';}).catch(function(){
+b.disabled=false;b.textContent='Send message';st.textContent='Something went wrong. Please try again, or call or text (832) 659-4535.';});});})();
+</script>
 <h2>Ways to reach Tanja</h2><table class="facts"><tr><th>Phone</th><td><a href="tel:+18326594535">(832) 659-4535</a></td></tr><tr><th>Email</th><td><a href="mailto:tanja.blandini@kw.com">tanja.blandini@kw.com</a></td></tr><tr><th>Office</th><td>Keller Williams Memorial, 1220 Augusta Dr. Ste 300, Houston, TX 77057</td></tr><tr><th>Appointment</th><td><a href="https://www.har.com/tanja-blandini/agent_TanjaBR" rel="noopener">Request an appointment on HAR</a></td></tr><tr><th>Languages</th><td>Italian, Spanish, English</td></tr></table>
 <p class="note">Tanja will get back to you as soon as she can.</p>
 <section class="cta"><h2>Prefer email?</h2><p>Tell Tanja what you are planning and your timeline.</p><a class="btn" href="mailto:tanja.blandini@kw.com">Email Tanja</a></section>
