@@ -182,3 +182,12 @@ main.article .narrow:has(.gallery){max-width:980px}
 @media (max-width:560px){.post-item{flex-direction:column}.post-item img{width:100%;height:180px}}
 .calc iframe{width:100%;height:900px;border:0}
 .calc.map iframe{height:640px}
+
+/* Contact form */
+.contact-form{margin:1em 0 2.4em;max-width:640px}
+.contact-form .row{display:flex;flex-direction:column;margin-bottom:16px}
+.contact-form label{font-family:"Questrial",Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--slate);margin-bottom:6px}
+.contact-form input,.contact-form select,.contact-form textarea{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--mist);background:#fff;color:var(--ink);border-radius:0}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.contact-form .btn{cursor:pointer}
+.contact-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
