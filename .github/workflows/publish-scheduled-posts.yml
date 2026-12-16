@@ -1,0 +1,62 @@
+name: Publish scheduled blog posts
+
+on:
+  schedule:
+    # Every day at 11:00 UTC = 5 AM Houston time in winter, 6 AM in summer.
+    - cron: '0 11 * * *'
+  # A post added or changed in _scheduled/ on main is checked right away,
+  # and published right away if its date is today or earlier.
+  push:
+    branches: [main]
+    paths: ['_scheduled/**']
+  # Checks a post in a pull request before it is merged.
+  pull_request:
+    paths: ['_scheduled/**']
+  # "Run workflow" button on the Actions tab: publishes whatever is due now.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-scheduled-posts
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install markdown==3.7
+
+      - name: Check scheduled posts
+        if: github.event_name == 'pull_request'
+        run: python _tools/publish_scheduled.py --check
+
+      - name: Publish posts that are due
+        if: github.event_name != 'pull_request'
+        id: publish
+        run: |
+          set +e
+          python _tools/publish_scheduled.py
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        if: github.event_name != 'pull_request' && steps.publish.outputs.published != ''
+        env:
+          TITLES: ${{ steps.publish.outputs.published }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A post blog-1 sitemap.xml _scheduled
+          git commit -m "Publish scheduled blog post: $TITLES"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+
+      - name: Fail if a scheduled post has a problem
+        if: github.event_name != 'pull_request' && steps.publish.outputs.status != '0'
+        run: |
+          echo "::error::A post in _scheduled/ has a problem and was not published. See the 'Publish posts that are due' step for what to fix."
+          exit 1
