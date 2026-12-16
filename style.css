@@ -85,7 +85,7 @@ p{margin:0 0 1em}
 @media (max-width:900px){.panels{grid-template-columns:1fr}.panel{min-height:240px}}
 
 .split{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
-.split .photo{background:#ccc center/cover no-repeat;min-height:520px}
+.split .photo{background:#ccc center 8%/cover no-repeat;min-height:520px}
 .split .text{padding:70px 60px}
 .split .text h2{font-size:3rem;letter-spacing:.12em;text-transform:uppercase;margin:0}
 @media (max-width:900px){.split{grid-template-columns:1fr}.split .photo{min-height:380px}.split .text{padding:40px 24px}}
