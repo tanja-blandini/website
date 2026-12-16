@@ -2,8 +2,9 @@ name: Publish scheduled blog posts
 
 on:
   schedule:
-    # Every day at 11:00 UTC = 5 AM Houston time in winter, 6 AM in summer.
-    - cron: '0 11 * * *'
+    # Every 15 minutes, so a post goes live within about 15 minutes of its time
+    # (GitHub can run scheduled jobs a few minutes late at busy times).
+    - cron: '2,17,32,47 * * * *'
   # A post added or changed in _scheduled/ on main is checked right away,
   # and published right away if its date is today or earlier.
   push:
