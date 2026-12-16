@@ -3,6 +3,8 @@
 # Lines starting with # are notes and are ignored.
 title: Your Full Blog Title Goes Here
 date: 2026-12-24
+# Optional. Houston time it goes live, like 1:30 pm. Left out, it goes live at 5 am.
+time: 1:30 pm
 # The cover image: upload it to images/blog/ first, then put its path here.
 cover: /images/blog/your-cover-image.jpg
 cover_alt: Describe what the cover image shows, for Google and screen readers
@@ -11,6 +13,8 @@ cover_alt: Describe what the cover image shows, for Google and screen readers
 seo_title: Short Title for the Browser Tab
 # Optional. The Google snippet, 160 characters or less. Left out, the first paragraph is used.
 description:
+# Optional. The short text under the title on the blog page. Left out, the description is used.
+excerpt:
 # Optional. The web address after /post/. Left out, it is made from the title.
 slug:
 ---

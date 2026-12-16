@@ -2,7 +2,7 @@
 """Publish scheduled blog posts.
 
 Each post waits in _scheduled/ as a Markdown file with a short header (see _scheduled/_TEMPLATE.md).
-When its date arrives (Houston time), this script:
+When its date and time arrive (Houston time; 5 AM if no time is given), this script:
   1. builds /post/<slug>/index.html in the site's blog layout,
   2. adds it to the top of /blog-1/ (and updates the article count and year links),
   3. adds it to sitemap.xml,
@@ -66,6 +66,13 @@ def validate(path, meta, body):
         meta['_date'] = datetime.date.fromisoformat(meta.get('date', ''))
     except ValueError:
         errs.append(f'date must look like 2026-12-24, got {meta.get("date")!r}')
+    t = (meta.get('time') or '5:00 am').strip().lower().replace('.', '')
+    tm = re.fullmatch(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm)?', t)
+    if tm and int(tm.group(1)) <= (12 if tm.group(3) else 23) and int(tm.group(2) or 0) < 60:
+        h = int(tm.group(1)) % 12 + (12 if tm.group(3) == 'pm' else 0) if tm.group(3) else int(tm.group(1))
+        meta['_time'] = datetime.time(h, int(tm.group(2) or 0))
+    else:
+        errs.append(f'time must look like 1:30 pm or 13:30 (Houston time), got {meta.get("time")!r}')
     cover = meta.get('cover', '')
     if cover and not cover.startswith('http'):
         if not cover.startswith('/'):
@@ -76,8 +83,9 @@ def validate(path, meta, body):
     if len(seo + SUFFIX) > 60:
         errs.append(f'browser-tab title is {len(seo + SUFFIX)} characters with "{SUFFIX.strip()}" added; '
                     f'add a seo_title of {60 - len(SUFFIX)} characters or less')
-    if len(meta.get('description', '')) > 160:
-        errs.append('description is over 160 characters')
+    for k in ('description', 'excerpt'):
+        if len(meta.get(k, '')) > 160:
+            errs.append(f'{k} is over 160 characters')
     if len(body) < 200:
         errs.append('the post body is empty or very short')
     slug = meta.get('slug') or slugify(meta.get('title', ''))
@@ -121,7 +129,7 @@ def build_page(meta, body_html):
     meta['_desc'] = desc
     url = f'{BASE}/post/{slug}/'
     img = cover if cover.startswith('http') else BASE + cover
-    stamp = datetime.datetime.combine(d, datetime.time(8, 0), TZ).isoformat()
+    stamp = datetime.datetime.combine(d, meta.get('_time', datetime.time(5, 0)), TZ).isoformat()
     ld = [
         {"@context": "https://schema.org", "@type": "BlogPosting", "headline": title, "datePublished": stamp,
          "dateModified": stamp, "author": {"@type": "Person", "name": "Tanja Blandini", "url": BASE + "/about-tanja-blandini/"},
@@ -167,7 +175,7 @@ def add_to_blog_index(meta):
     start = s.index('</p>', s.index('<p class="year-jump">')) + len('</p>')
     end = s.index('\n<section class="cta">')
     items = re.findall(r'<a class="post-item".*?</a>', s[start:end], re.S)
-    excerpt = meta['_desc']
+    excerpt = meta.get('excerpt') or meta['_desc']
     if len(excerpt) > 160:
         excerpt = excerpt[:157].rsplit(' ', 1)[0] + '…'
     d = meta['_date']
@@ -212,7 +220,7 @@ def queue():
 
 
 def main(argv):
-    today = datetime.datetime.now(TZ).date()
+    now = datetime.datetime.now(TZ)
     if argv[:1] == ['--preview']:
         meta, body = read_post(argv[1])
         meta['_preview'] = True
@@ -244,8 +252,9 @@ def main(argv):
             failed = True
             print(f'✗ {name}'); [print('   -', e) for e in errs]
             continue
-        due = meta['_date'] <= today
-        print(f'✓ {name}: {meta["title"]} → /post/{meta["_slug"]}/ on {fmt_date(meta["_date"])}' + (' (due)' if due else ''))
+        when = datetime.datetime.combine(meta['_date'], meta['_time'], TZ)
+        due = when <= now
+        print(f'✓ {name}: {meta["title"]} → /post/{meta["_slug"]}/ on {fmt_date(meta["_date"])} at {when:%-I:%M %p} Houston time' + (' (due)' if due else ''))
         if check or not due:
             continue
         page = build_page(meta, render_body(body))
